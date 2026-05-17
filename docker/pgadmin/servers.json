@@ -1,0 +1,13 @@
+{
+    "Servers": {
+        "1": {
+            "Name": "jobboard (local)",
+            "Group": "Docker",
+            "Host": "database",
+            "Port": 5432,
+            "MaintenanceDB": "jobboard",
+            "Username": "app",
+            "SSLMode": "prefer"
+        }
+    }
+}

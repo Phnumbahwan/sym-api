@@ -4,135 +4,155 @@ This file provides guidance to Claude Code (claude.ai/code) when working with co
 
 ## Project Overview
 
-**sym-api** is a Symfony 8.0 application using the MicroKernelTrait pattern. It's a fresh project initialized with core Symfony components including the framework bundle, console, routing, and caching.
+Symfony 8.0 REST API for a Job Board platform. Currently in early-stage development with core infrastructure being set up.
 
-**Tech Stack:**
+- **Tech Stack**: PHP 8.4, Symfony 8.0, PostgreSQL, Redis, JWT authentication
+- **API Prefix**: /api/v1
+- **Frontend**: Separate repository at ../jobboard-frontend
+
+## Development Setup
+
+### Prerequisites
 - PHP 8.4+
-- Symfony 8.0.* (Framework Bundle, Console, Routing, YAML, DotEnv)
-- PSR-4 autoloading via Composer
+- Composer
+- PostgreSQL (for database)
+- Redis (for caching and sessions)
 
-## Directory Structure
-
-```
-project-root/
-├── bin/                    # Executable entry points (console CLI)
-├── config/                 # Configuration files (YAML and PHP)
-│   ├── bundles.php         # Bundle registration
-│   ├── packages/           # Package-specific config (framework, routing, cache)
-│   ├── routes/             # Route definitions
-│   ├── services.yaml       # Service container configuration
-│   └── preload.php         # OPcache preloading
-├── public/                 # Web root (index.php)
-├── src/                    # Application source code (App\ namespace)
-│   └── Kernel.php          # HTTP kernel definition
-├── var/                    # Runtime cache and logs
-├── vendor/                 # Composer dependencies
-├── composer.json           # Project dependencies
-├── .env                    # Environment variables (defaults)
-└── .env.dev                # Dev environment overrides (local)
-```
-
-**Key Directories:**
-- **src/** — Application code. Uses PSR-4 autoloading under the `App\` namespace. Controllers, services, and domain logic go here.
-- **config/services.yaml** — Primary service container configuration. Enables autowiring and autoconfiguring by default. All classes in `src/` are auto-registered as services.
-- **config/routes.yaml** — Route entry point. Auto-discovers routes via `#[Route]` attributes on controllers.
-- **config/packages/** — Bundle-specific configuration. Framework, routing, cache, and other bundle settings.
-
-## Development Commands
-
-**Setup & Installation:**
+### Initial Setup
 ```bash
-composer install                # Install dependencies
-php bin/console cache:clear     # Clear application cache
+# Install dependencies
+composer install
+
+# Generate JWT keys (when JWT bundle is added)
+php bin/console lexik:jwt:generate-keypair
 ```
 
-**Running the Application:**
+### Running the Development Server
 ```bash
-# Development server (includes debug toolbar, detailed error pages)
-php -S localhost:8000 -t public/
-
-# Or via Symfony CLI (if installed globally)
+# Start the built-in PHP server (for development only)
 symfony serve
+
+# Or with explicit port
+symfony serve -p 8000
 ```
 
-**Useful Console Commands:**
+### Environment Configuration
+- Copy `.env` to `.env.local` for local overrides
+- Development secrets: use `.env.dev` for shared dev values
+- Production secrets go in `config/secrets/prod/` (not in .env)
+
+## Project Structure
+
+```
+src/
+├── Controller/          (HTTP request handlers - keep thin, no business logic)
+├── Service/             (Business logic and operations)
+├── Entity/              (Doctrine ORM entities)
+├── Repository/          (Database queries - extend ServiceEntityRepository)
+├── DTO/
+│   ├── Request/         (Input payloads with validation)
+│   └── Response/        (Output payloads)
+├── Enum/                (Typed enumerations)
+├── Exception/           (Custom exceptions)
+└── EventListener/       (Event handlers and subscribers)
+
+config/
+├── packages/            (Bundle-specific configuration)
+├── services.yaml        (Service container definitions)
+└── routes.yaml          (Route definitions)
+```
+
+## Coding Standards
+
+All code must follow these standards (apply before submitting code):
+
+### File-Level Requirements
+- **Must declare strict types**: `declare(strict_types=1);` at the top of every PHP file
+- **Namespace**: All classes in `App\` namespace following PSR-4 structure
+
+### Type Hints & Returns
+- All method parameters must have type hints
+- All methods must have return type hints (use `void` explicitly)
+- Use `readonly` on immutable constructor properties
+
+### Architecture
+- **Controllers**: Only route handling and validation - delegate all logic to Services
+- **Services**: Where all business logic lives - handle domain operations, validation, data transformation
+- **DTOs**: Use for:
+  - Request inputs with `#[MapRequestPayload]` attribute for automatic validation
+  - Response outputs for consistent API contracts
+- **Exceptions**: Create custom exception classes for specific error conditions
+- **Repositories**: Only database queries - no business logic
+
+### Example Patterns (see docs/starter-code.md when created)
+When that documentation is created, reference it for:
+- Entity definition patterns
+- DTO structure with validation
+- Service layer organization
+- Repository query examples
+
+## API Response Format
+
+All API responses follow REST conventions:
+- Success: 200 OK with JSON payload
+- Created: 201 Created with full resource
+- Errors: Appropriate status codes with error details
+
+(Detailed error response format TBD with API design)
+
+## Common Development Tasks
+
+### Creating a New API Endpoint
+1. Create DTOs in `src/DTO/{Request,Response}/`
+2. Create Service in `src/Service/` with business logic
+3. Create Controller in `src/Controller/` that uses the Service
+4. Register route in `config/routes.yaml` or use `#[Route]` attributes
+
+### Running Tests
 ```bash
-php bin/console debug:router              # List all registered routes
-php bin/console debug:container           # Inspect service container
-php bin/console debug:config framework    # View framework configuration
-php bin/console list                      # Show all available commands
-php bin/console cache:clear               # Clear dev cache
-php bin/console cache:clear --env=prod    # Clear prod cache
+# When PHPUnit is added to composer.json
+composer require --dev phpunit/phpunit
+php bin/phpunit
 ```
 
-**Code Standards & Testing:**
-Currently, the project has no configured testing framework or linting. If adding tests or validators:
-- Tests should go in `tests/` with PSR-4 namespace `App\Tests\`
-- PHP 8.4 is required; leverage typed properties, match expressions, and modern PHP features
-
-## Architecture Notes
-
-**Service Container & Autowiring:**
-- Symfony's dependency injection is enabled by default (`autowire: true`).
-- All classes in `src/` are registered as services with their fully-qualified class name as the service ID.
-- Constructor injection is the standard pattern for dependencies.
-
-**Routing:**
-- Routes are discovered via `#[Route]` attributes on controller methods.
-- The configuration in `config/routes.yaml` points to a routing configuration under `routing.controllers` (which will be created as controllers are added).
-- Debug routes with `php bin/console debug:router`.
-
-**Configuration Management:**
-- Environment variables come from `.env` (defaults) and `.env.$APP_ENV` (overrides).
-- `.env.dev` provides development-specific overrides.
-- Sensitive production data should never be in committed files; use secrets management.
-- The `APP_SHARE_DIR` points to `var/share` for shared assets or uploads.
-
-## Common Patterns & Conventions
-
-**Controllers:**
-Create in `src/Controller/` with the `#[Route]` attribute. Example:
-```php
-namespace App\Controller;
-
-use Symfony\Bundle\FrameworkBundle\Controller\AbstractController;
-use Symfony\Component\HttpFoundation\Response;
-use Symfony\Component\Routing\Attribute\Route;
-
-class HomeController extends AbstractController
-{
-    #[Route('/')]
-    public function index(): Response
-    {
-        return new Response('Hello World');
-    }
-}
+### Database Migrations
+```bash
+# When Doctrine bundle is added
+php bin/console make:migration
+php bin/console doctrine:migrations:migrate
 ```
 
-**Services:**
-Services are auto-registered and can be injected via constructor. Explicitly configure in `config/services.yaml` only if special handling is needed.
+### Clear Cache
+```bash
+php bin/console cache:clear
+```
 
-**Configuration:**
-Package-specific config goes in `config/packages/` with filename matching the bundle (e.g., `framework.yaml` for FrameworkBundle). Use YAML for readability.
+## Project Phases
 
-## Environment Variables
+The project is being built in phases:
+- [ ] Core API structure & authentication (JWT setup)
+- [ ] Jobs management (CRUD endpoints)
+- [ ] Job applications
+- [ ] Company profiles
+- [ ] File uploads
+- [ ] Email notifications
 
-Key variables (see `.env`):
-- `APP_ENV` — `dev`, `test`, or `prod` (affects bundle loading, error handling, caching)
-- `APP_SECRET` — Secret key for signed URLs, CSRF tokens, etc. Must be set; use strong random value in production
-- `APP_DEBUG` — Boolean; enables detailed error pages and profiler (only in dev/test)
-- `DEFAULT_URI` — Base URI for route generation in non-HTTP contexts (CLI commands, etc.)
-- `APP_SHARE_DIR` — Directory for shared files (default: `var/share`)
+## Key Configuration Files
 
-## Performance & Deployment
+- `.env` / `.env.local`: Environment variables
+- `config/bundles.php`: Enabled Symfony bundles
+- `config/services.yaml`: Service container and dependency injection
+- `symfony.lock`: Flex recipe lock file (auto-managed)
 
-**Caching:**
-- In dev: cache is auto-cleared before each request for fast development feedback.
-- In prod: cache is persisted and must be manually cleared after deploys (`php bin/console cache:clear --env=prod`).
+## Notes for Future Setup
 
-**Preloading:**
-- `config/preload.php` can specify files for PHP OPcache preloading in production.
+**When adding new features**, ensure:
+1. Required bundles are added to `composer.json` and `config/bundles.php`
+2. Routes are registered in `config/routes.yaml`
+3. Services are configured in `config/services.yaml` if they need special setup
+4. Development dependencies (PHPUnit, fixtures, etc.) go in `require-dev`
 
-**Environment:**
-- Ensure `APP_ENV=prod` and `APP_DEBUG=false` in production.
-- Use a production `.env` or environment variables directly (not committed files).
+**Documentation to create** (referenced by current CLAUDE.md placeholders):
+- `docs/coding-standards.md` - Detailed coding rules and patterns
+- `docs/architecture.md` - DB schema, detailed endpoint specs, data flow
+- `docs/starter-code.md` - Copy-paste-ready Entity, DTO, Repository, Service examples

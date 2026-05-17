@@ -1,0 +1,31 @@
+{
+  "permissions": {
+    "allow": [
+      "Bash(Get-ChildItem -Recurse -Filter \"*.php\" -Path src, tests)",
+      "Bash(Select-Object -ExpandProperty FullName)",
+      "Bash(grep -E \"\\\\.\\(md|txt|rst\\)$\")",
+      "Bash(git add *)",
+      "Bash(git commit *)",
+      "Bash(Get-ChildItem -Path \"E:\\\\Codes\\\\symfony\\\\sym-api\\\\src\" -Recurse -File)",
+      "Bash(Select-Object Name)",
+      "Bash(Sort-Object Name)",
+      "Bash(composer require *)",
+      "Bash(php *)",
+      "Bash(where openssl *)",
+      "Bash(\"C:\\\\Program Files\\\\Git\\\\mingw64\\\\bin\\\\openssl.exe\" genpkey -algorithm RSA -out config/jwt/private.pem -pkeyopt rsa_keygen_bits:4096 -aes256 -pass pass:change_this_passphrase)",
+      "Bash(\"C:\\\\Program Files\\\\Git\\\\mingw64\\\\bin\\\\openssl.exe\" rsa -pubout -in config/jwt/private.pem -out config/jwt/public.pem -passin pass:change_this_passphrase)",
+      "Bash(docker compose ps *)",
+      "Bash(docker exec sym-api-database-1 *)",
+      "Bash(docker exec sym-api-redis-1 *)",
+      "Bash(docker compose up *)",
+      "Bash(docker compose *)",
+      "Bash(docker exec sym-api-pgadmin-1 *)",
+      "Bash(docker volume *)",
+      "PowerShell(docker exec sym-api-pgadmin-1 *)",
+      "Bash(Get-ChildItem -Path \"E:\\\\Codes\\\\symfony\\\\sym-api\" -Directory)",
+      "Bash(Get-ChildItem -Recurse vendor/gesdinet -Filter \"RefreshTokenRepositoryInterface.php\")",
+      "Bash(Select-Object FullName)",
+      "Bash(where php *)"
+    ]
+  }
+}
